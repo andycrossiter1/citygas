@@ -1,0 +1,113 @@
+substitutions:
+  _REGION: us-central1
+  _AR_REPO: app-repo
+  _SERVICE_NAME: second-portal-stage-1-api
+  _SQL_INSTANCE: second-portal-stage-1-db
+  _DB_NAME: second-portal-stage-1
+  _QA_BUCKET: '${PROJECT_ID}-qa-reports'
+  _QA_PREFIX: 'qa/second-portal-stage-1'
+
+steps:
+  - id: 'verify'
+    name: 'node:22-alpine'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        set -e
+        ([ -f package-lock.json ] && npm ci || npm install --no-audit --no-fund)
+        npm run typecheck && npm run lint
+        mkdir -p .qa-reports/coverage ".qa-reports/Test Reports"
+        RAN_ANY=0
+        for ws in api web; do
+          if [ -f "packages/$$ws/package.json" ]; then
+            RAN_ANY=1
+            npm test --workspace="packages/$$ws" -- --coverage --coverageReporters=json --coverageReporters=json-summary --coverageReporters=html --coverageReporters=text --json --passWithNoTests --outputFile="$$PWD/.qa-reports/jest-$$ws.json" --coverageDirectory="$$PWD/.qa-reports/cov-$$ws"
+          fi
+        done
+        if [ "$$RAN_ANY" = "0" ]; then npm test; fi
+        node -e '
+        const fs = require("fs"), path = require("path");
+        const out = ".qa-reports", covOut = path.join(out, "coverage"), trOut = path.join(out, "Test Reports");
+        fs.mkdirSync(covOut, { recursive: true }); fs.mkdirSync(trOut, { recursive: true });
+        const readJson = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null);
+        const covFinal = {}, covSum = {};
+        const zero = () => ({ total: 0, covered: 0, skipped: 0, pct: 0 });
+        const tot = { lines: zero(), statements: zero(), functions: zero(), branches: zero() };
+        let copiedHtml = false;
+        for (const ws of ["api", "web"]) {
+          const cDir = path.join(out, "cov-" + ws);
+          const cf = readJson(path.join(cDir, "coverage-final.json"));
+          if (cf) Object.assign(covFinal, cf);
+          const cs = readJson(path.join(cDir, "coverage-summary.json"));
+          if (cs) for (const [k, v] of Object.entries(cs)) {
+            if (k !== "total") covSum[k] = v;
+            else for (const m of Object.keys(tot)) { tot[m].total += Number(v[m]?.total || 0); tot[m].covered += Number(v[m]?.covered || 0); tot[m].skipped += Number(v[m]?.skipped || 0); }
+          }
+          if (fs.existsSync(path.join(cDir, "index.html"))) { fs.cpSync(cDir, copiedHtml ? path.join(covOut, ws) : covOut, { recursive: true }); copiedHtml = true; }
+        }
+        const suites = { numTotalTests: 0, numPassedTests: 0, numFailedTests: 0, numPendingTests: 0, numTotalTestSuites: 0, numPassedTestSuites: 0, numFailedTestSuites: 0, startTime: Date.now(), success: true, testResults: [] };
+        for (const ws of ["api", "web"]) {
+          const jr = readJson(path.join(out, "jest-" + ws + ".json"));
+          if (jr) {
+            for (const f of ["numTotalTests", "numPassedTests", "numFailedTests", "numPendingTests", "numTotalTestSuites", "numPassedTestSuites", "numFailedTestSuites"]) suites[f] += Number(jr[f] || 0);
+            suites.success = suites.success && jr.success !== false;
+            if (Array.isArray(jr.testResults)) suites.testResults.push(...jr.testResults);
+          }
+        }
+        for (const m of Object.keys(tot)) tot[m].pct = tot[m].total ? Math.round((tot[m].covered / tot[m].total) * 10000) / 100 : 100;
+        fs.writeFileSync(path.join(covOut, "coverage-final.json"), JSON.stringify(covFinal));
+        fs.writeFileSync(path.join(covOut, "coverage-summary.json"), JSON.stringify({ total: tot, ...covSum }, null, 2));
+        fs.writeFileSync(path.join(trOut, "jest-results.json"), JSON.stringify(suites, null, 2));
+        const rows = suites.testResults.map((r) => "<tr><td>" + String(r.name || "") + "</td><td>" + String(r.status || "") + "</td></tr>").join("");
+        fs.writeFileSync(path.join(trOut, "index.html"), "<!doctype html><html><body><h1>Test Report</h1><p>Passed: " + suites.numPassedTests + " / " + suites.numTotalTests + " (Failed: " + suites.numFailedTests + ")</p><table>" + rows + "</table></body></html>");
+        '
+  - id: 'upload-qa-reports'
+    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        set -e
+        QA_BUCKET="${_QA_BUCKET}"
+        if [ -z "$$QA_BUCKET" ] || [ "$$QA_BUCKET" = '$${PROJECT_ID}-qa-reports' ]; then
+          QA_BUCKET="$PROJECT_ID-qa-reports"
+        fi
+        QA_PREFIX="${_QA_PREFIX}"
+        if [ -z "$$QA_PREFIX" ]; then QA_PREFIX="qa/${_SERVICE_NAME}"; fi
+        if gcloud storage buckets describe "gs://$$QA_BUCKET" >/dev/null 2>&1; then
+          gcloud storage cp --cache-control="no-cache" -r .qa-reports/coverage/* "gs://$$QA_BUCKET/$$QA_PREFIX/coverage/"
+          gcloud storage cp --cache-control="no-cache" -r ".qa-reports/Test Reports"/* "gs://$$QA_BUCKET/$$QA_PREFIX/Test Reports/"
+          if [ -n "${COMMIT_SHA}" ]; then
+            gcloud storage cp --cache-control="public, max-age=31536000, immutable" -r .qa-reports/coverage/* "gs://$$QA_BUCKET/$$QA_PREFIX/commits/${COMMIT_SHA}/coverage/"
+            gcloud storage cp --cache-control="public, max-age=31536000, immutable" -r ".qa-reports/Test Reports"/* "gs://$$QA_BUCKET/$$QA_PREFIX/commits/${COMMIT_SHA}/Test Reports/"
+          fi
+        else
+          echo "QA bucket gs://$$QA_BUCKET not provisioned yet; skipping QA report upload."
+        fi
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$SHORT_SHA', '.']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$SHORT_SHA']
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        set -e
+        SQL_STATE=$$(gcloud sql instances describe "${_SQL_INSTANCE}" --project="$PROJECT_ID" --format="value(state)" 2>/dev/null || true)
+        HAS_DB_SEC=$$(gcloud secrets versions access latest --secret="${_SQL_INSTANCE}-password" --project="$PROJECT_ID" >/dev/null 2>&1 && echo "yes" || echo "no")
+        if [ "$$SQL_STATE" = "RUNNABLE" ] && [ "$$HAS_DB_SEC" = "yes" ]; then
+          gcloud run deploy "${_SERVICE_NAME}" --image="${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$SHORT_SHA" --region="${_REGION}" --platform=managed --add-cloudsql-instances="$PROJECT_ID:${_REGION}:${_SQL_INSTANCE}" --set-env-vars="NODE_ENV=production,INSTANCE_CONNECTION_NAME=$PROJECT_ID:${_REGION}:${_SQL_INSTANCE},DB_NAME=${_DB_NAME},DB_USER=app_user" --set-secrets="DB_PASSWORD=${_SQL_INSTANCE}-password:latest" --allow-unauthenticated
+        elif [ "$$SQL_STATE" = "RUNNABLE" ]; then
+          gcloud run deploy "${_SERVICE_NAME}" --image="${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$SHORT_SHA" --region="${_REGION}" --platform=managed --add-cloudsql-instances="$PROJECT_ID:${_REGION}:${_SQL_INSTANCE}" --set-env-vars="NODE_ENV=production,INSTANCE_CONNECTION_NAME=$PROJECT_ID:${_REGION}:${_SQL_INSTANCE},DB_NAME=${_DB_NAME}" --allow-unauthenticated
+        else
+          echo "Cloud SQL instance ${_SQL_INSTANCE} not RUNNABLE yet (state=$$SQL_STATE); deploying without socket attachment."
+          gcloud run deploy "${_SERVICE_NAME}" --image="${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$SHORT_SHA" --region="${_REGION}" --platform=managed --set-env-vars="NODE_ENV=production,DB_NAME=${_DB_NAME}" --allow-unauthenticated
+        fi
+
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE_NAME}:$SHORT_SHA'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

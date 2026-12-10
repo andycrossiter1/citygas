@@ -1,0 +1,24 @@
+{
+  "name": "Second Portal -Stage 1 Remote Workspace",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteEnv": {
+    "APPMIRACLE_PROJECT_ID": "b4cab083-cbf6-4f7f-9069-276438311ba5",
+    "APPMIRACLE_MCP_URL": "https://kanban-api-3b7mm3z6pa-uc.a.run.app/mcp",
+    "TARGET_CLOUD": "gcp",
+    "TARGET_DEPLOYMENT": "cloud_run"
+  },
+  "secrets": {
+    "KANBAN_MCP_TOKEN": {
+      "description": "Bearer token for Appmiracle hosted remote MCP endpoint (/mcp)."
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}
