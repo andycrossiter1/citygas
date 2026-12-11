@@ -1,3 +1,12 @@
 import type { Router } from 'express';
 import { healthRouter } from './health.routes';
-export const DOMAIN_ROUTERS: Router[] = [healthRouter];
+import { communicationDispatchLogsRouter } from './communication-dispatch-logs.routes';
+import { operationalReportsRouter } from './operational-reports.routes';
+import { portalConfigurationsRouter } from './portal-configurations.routes';
+
+export const DOMAIN_ROUTERS: Router[] = [
+  healthRouter,
+  communicationDispatchLogsRouter,
+  operationalReportsRouter,
+  portalConfigurationsRouter,
+];
