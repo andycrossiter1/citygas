@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Paper, Typography } from '@mui/material';
+import { CcbSetupScreen } from '../features/ccb-setup-screen/CcbSetupScreen';
 import type { ShellVariant } from '../shell/shellContext';
 
 export interface FeatureRoute {
@@ -108,6 +109,14 @@ export const FEATURE_ROUTES: FeatureRoute[] = [
         description="Inspect immutable SMS and Email delivery logs and CLEF telemetry."
       />
     ),
+  },
+  {
+    path: '/back-office/ccb-setup',
+    title: 'CC&B Web Services',
+    shell: 'internal_operations_portal',
+    requiresAuth: true,
+    allowedRoles: INTERNAL_OPS_ROLES,
+    element: <CcbSetupScreen />,
   },
 ];
 
