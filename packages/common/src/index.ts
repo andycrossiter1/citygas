@@ -8,3 +8,4 @@ export * from './contracts/statements-of-account.types.js';
 export * from './contracts/support-tickets.types.js';
 export * from './contracts/auth.types.js';
 export * from './contracts/appointment-slots.types.js';
+export * from './contracts/operational-reports.types.js';
