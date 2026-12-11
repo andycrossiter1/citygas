@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 const PRIORITY_MIGRATIONS: Record<string, number> = {
   '0000_schema_migrations.sql': 0,
   'customer-profiles.sql': 1,
+  'disconnection-requests.sql': 2,
 };
 
 export function listMigrationFiles(migrationsDir: string = MIGRATIONS_DIR): string[] {
