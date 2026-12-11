@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Paper, Typography } from '@mui/material';
 import { CcbSetupScreen } from '../features/ccb-setup-screen/CcbSetupScreen';
+import { CustomerDashboardScreen } from '../features/customer-dashboard-screen/CustomerDashboardScreen';
 import type { ShellVariant } from '../shell/shellContext';
 
 export interface FeatureRoute {
@@ -64,12 +65,7 @@ export const FEATURE_ROUTES: FeatureRoute[] = [
     shell: 'customer_portal',
     requiresAuth: true,
     allowedRoles: CUSTOMER_ROLES,
-    element: (
-      <ShellPlaceholder
-        heading="Customer Account Dashboard"
-        description="Overview of linked premises, statements of account, and active tickets."
-      />
-    ),
+    element: <CustomerDashboardScreen />,
   },
   {
     path: '/premises',
