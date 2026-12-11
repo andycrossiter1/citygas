@@ -7,3 +7,4 @@ export * from './contracts/meter-readings.types.js';
 export * from './contracts/statements-of-account.types.js';
 export * from './contracts/support-tickets.types.js';
 export * from './contracts/auth.types.js';
+export * from './contracts/appointment-slots.types.js';
