@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Paper, Typography } from '@mui/material';
 import { CcbSetupScreen } from '../features/ccb-setup-screen/CcbSetupScreen';
 import { CustomerDashboardScreen } from '../features/customer-dashboard-screen/CustomerDashboardScreen';
+import { PublicLandingPage } from '../features/public-landing-page/PublicLandingPage';
 import type { ShellVariant } from '../shell/shellContext';
 
 export interface FeatureRoute {
@@ -40,12 +41,7 @@ export const FEATURE_ROUTES: FeatureRoute[] = [
     title: 'Home',
     shell: 'public_entry_shell',
     requiresAuth: false,
-    element: (
-      <ShellPlaceholder
-        heading="ADNOC CityGas Public Portal"
-        description="Access guest Quick Pay, Move-In onboarding, and gas safety resources."
-      />
-    ),
+    element: <PublicLandingPage />,
   },
   {
     path: '/quick-pay',
