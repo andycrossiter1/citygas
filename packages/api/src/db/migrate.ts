@@ -21,12 +21,21 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 );
 `;
 
+const PRIORITY_MIGRATIONS: Record<string, number> = {
+  '0000_schema_migrations.sql': 0,
+  'customer-profiles.sql': 1,
+};
+
 export function listMigrationFiles(migrationsDir: string = MIGRATIONS_DIR): string[] {
   if (!fs.existsSync(migrationsDir)) return [];
   return fs
     .readdirSync(migrationsDir)
     .filter((entry) => entry.endsWith('.sql'))
-    .sort((a, b) => a.localeCompare(b));
+    .sort((a, b) => {
+      const rankA = PRIORITY_MIGRATIONS[a] ?? 10;
+      const rankB = PRIORITY_MIGRATIONS[b] ?? 10;
+      return rankA !== rankB ? rankA - rankB : a.localeCompare(b);
+    });
 }
 
 async function getAppliedMigrations(client: QueryableClient): Promise<Set<string>> {
