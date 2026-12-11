@@ -63,6 +63,9 @@ export const CreateCustomerProfileSchema = CustomerProfileSchema.omit({
 });
 export type CreateCustomerProfileInput = z.infer<typeof CreateCustomerProfileSchema>;
 
+export const UpdateCustomerProfileSchema = CreateCustomerProfileSchema.partial();
+export type UpdateCustomerProfileInput = z.infer<typeof UpdateCustomerProfileSchema>;
+
 export const IdentityDocumentSchema = z.object({
   id: z.string().uuid(),
   customer_profile_id: z.string().uuid(),
