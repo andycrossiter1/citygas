@@ -9,3 +9,4 @@ export * from './contracts/support-tickets.types.js';
 export * from './contracts/auth.types.js';
 export * from './contracts/appointment-slots.types.js';
 export * from './contracts/operational-reports.types.js';
+export * from './contracts/payment-settlements.types.js';
