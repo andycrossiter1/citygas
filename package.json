@@ -8,7 +8,7 @@
     "packages/web"
   ],
   "scripts": {
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build --workspace=@second-portal-stage-1/common && npm run typecheck --workspaces --if-present",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
