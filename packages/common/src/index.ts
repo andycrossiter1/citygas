@@ -4,3 +4,4 @@ export * from './contracts/customer-profiles.types.js';
 export * from './contracts/communication-dispatch-logs.types.js';
 export * from './contracts/disconnection-requests.types.js';
 export * from './contracts/meter-readings.types.js';
+export * from './contracts/statements-of-account.types.js';

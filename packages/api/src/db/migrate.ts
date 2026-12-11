@@ -26,6 +26,7 @@ const PRIORITY_MIGRATIONS: Record<string, number> = {
   'customer-profiles.sql': 1,
   'disconnection-requests.sql': 2,
   'meter-readings.sql': 3,
+  'statements-of-account.sql': 4,
 };
 
 export function listMigrationFiles(migrationsDir: string = MIGRATIONS_DIR): string[] {
