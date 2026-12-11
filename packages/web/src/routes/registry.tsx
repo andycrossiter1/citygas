@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Paper, Typography } from '@mui/material';
 import { CcbSetupScreen } from '../features/ccb-setup-screen/CcbSetupScreen';
 import { CustomerDashboardScreen } from '../features/customer-dashboard-screen/CustomerDashboardScreen';
+import { CustomerRegistrationDocumentUploadStep } from '../features/customer-registration-document-upload-step/CustomerRegistrationDocumentUploadStep';
 import { PublicLandingPage } from '../features/public-landing-page/PublicLandingPage';
 import type { ShellVariant } from '../shell/shellContext';
 
@@ -54,6 +55,13 @@ export const FEATURE_ROUTES: FeatureRoute[] = [
         description="Pay a CityGas account balance directly using your Gas Account ID."
       />
     ),
+  },
+  {
+    path: '/register/documents',
+    title: 'Register Documents',
+    shell: 'public_entry_shell',
+    requiresAuth: false,
+    element: <CustomerRegistrationDocumentUploadStep />,
   },
   {
     path: '/dashboard',
