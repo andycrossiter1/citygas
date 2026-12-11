@@ -5,5 +5,8 @@ export const PortalConfigurationSchema = z.object({
 });
 export type PortalConfiguration = z.infer<typeof PortalConfigurationSchema>;
 
-export const CreatePortalConfigurationSchema = PortalConfigurationSchema.partial();
+export const CreatePortalConfigurationSchema = PortalConfigurationSchema.partial().strict();
 export type CreatePortalConfigurationInput = z.infer<typeof CreatePortalConfigurationSchema>;
+
+export const UpdatePortalConfigurationSchema = PortalConfigurationSchema.partial().strict();
+export type UpdatePortalConfigurationInput = z.infer<typeof UpdatePortalConfigurationSchema>;
