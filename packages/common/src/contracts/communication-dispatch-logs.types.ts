@@ -28,10 +28,16 @@ export type CommunicationDispatchLog = z.infer<typeof CommunicationDispatchLogSc
 
 export const CreateCommunicationDispatchLogSchema = CommunicationDispatchLogSchema.omit({
   id: true,
-  created_at: true,
+}).extend({
+  created_at: z.string().datetime({ offset: true }).optional(),
 });
 export type CreateCommunicationDispatchLogInput = z.infer<
   typeof CreateCommunicationDispatchLogSchema
+>;
+
+export const UpdateCommunicationDispatchLogSchema = CreateCommunicationDispatchLogSchema.partial();
+export type UpdateCommunicationDispatchLogInput = z.infer<
+  typeof UpdateCommunicationDispatchLogSchema
 >;
 
 export const ClefTelemetryEventSchema = z.object({
@@ -40,5 +46,6 @@ export const ClefTelemetryEventSchema = z.object({
   '@l': z.enum(['Verbose', 'Debug', 'Information', 'Warning', 'Error', 'Fatal']).optional(),
   correlationId: z.string().max(100).optional(),
   traceId: z.string().max(100).optional(),
+  serviceOrigin: z.string().min(1).optional(),
 });
 export type ClefTelemetryEvent = z.infer<typeof ClefTelemetryEventSchema>;
