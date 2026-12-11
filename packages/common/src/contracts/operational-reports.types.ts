@@ -34,6 +34,10 @@ export type OperationalReport = z.infer<typeof OperationalReportSchema>;
 
 export const CreateOperationalReportSchema = OperationalReportSchema.omit({
   id: true,
-  created_at: true,
+}).extend({
+  created_at: z.string().datetime({ offset: true }).optional(),
 });
 export type CreateOperationalReportInput = z.infer<typeof CreateOperationalReportSchema>;
+
+export const UpdateOperationalReportSchema = CreateOperationalReportSchema.partial();
+export type UpdateOperationalReportInput = z.infer<typeof UpdateOperationalReportSchema>;
