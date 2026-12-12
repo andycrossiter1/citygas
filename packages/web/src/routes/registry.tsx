@@ -4,6 +4,7 @@ import { CcbSetupScreen } from '../features/ccb-setup-screen/CcbSetupScreen';
 import { CustomerDashboardScreen } from '../features/customer-dashboard-screen/CustomerDashboardScreen';
 import { CustomerRegistrationDocumentUploadStep } from '../features/customer-registration-document-upload-step/CustomerRegistrationDocumentUploadStep';
 import { CustomerRegistrationPersonalDetailsStep } from '../features/customer-registration-personal-details-step/CustomerRegistrationPersonalDetailsStep';
+import { MoveInConfirmationStep } from '../features/move-in-confirmation-step/MoveInConfirmationStep';
 import { MoveInLocationDetailsStep } from '../features/move-in-location-details-step/MoveInLocationDetailsStep';
 import { PublicLandingPage } from '../features/public-landing-page/PublicLandingPage';
 import type { ShellVariant } from '../shell/shellContext';
@@ -78,6 +79,13 @@ export const FEATURE_ROUTES: FeatureRoute[] = [
     shell: 'public_entry_shell',
     requiresAuth: false,
     element: <MoveInLocationDetailsStep />,
+  },
+  {
+    path: '/move-in/confirmation',
+    title: 'Move In Confirmation',
+    shell: 'public_entry_shell',
+    requiresAuth: false,
+    element: <MoveInConfirmationStep />,
   },
   {
     path: '/dashboard',
