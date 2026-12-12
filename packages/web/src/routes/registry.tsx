@@ -7,6 +7,7 @@ import { CustomerRegistrationPersonalDetailsStep } from '../features/customer-re
 import { MoveInConfirmationStep } from '../features/move-in-confirmation-step/MoveInConfirmationStep';
 import { MoveInLocationDetailsStep } from '../features/move-in-location-details-step/MoveInLocationDetailsStep';
 import { PortalCustomersRegistrationReportScreen } from '../features/portal-customers-registration-report-screen/PortalCustomersRegistrationReportScreen';
+import { PortalSetupScreen } from '../features/portal-setup-screen/PortalSetupScreen';
 import { PublicLandingPage } from '../features/public-landing-page/PublicLandingPage';
 import type { ShellVariant } from '../shell/shellContext';
 
@@ -137,6 +138,14 @@ export const FEATURE_ROUTES: FeatureRoute[] = [
     requiresAuth: true,
     allowedRoles: INTERNAL_OPS_ROLES,
     element: <CcbSetupScreen />,
+  },
+  {
+    path: '/back-office/portal-setup',
+    title: 'Portal Setup',
+    shell: 'internal_operations_portal',
+    requiresAuth: true,
+    allowedRoles: INTERNAL_OPS_ROLES,
+    element: <PortalSetupScreen />,
   },
 ];
 
