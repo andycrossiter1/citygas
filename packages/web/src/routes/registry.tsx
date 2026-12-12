@@ -6,6 +6,7 @@ import { CustomerRegistrationDocumentUploadStep } from '../features/customer-reg
 import { CustomerRegistrationPersonalDetailsStep } from '../features/customer-registration-personal-details-step/CustomerRegistrationPersonalDetailsStep';
 import { MoveInConfirmationStep } from '../features/move-in-confirmation-step/MoveInConfirmationStep';
 import { MoveInLocationDetailsStep } from '../features/move-in-location-details-step/MoveInLocationDetailsStep';
+import { PortalCustomersRegistrationReportScreen } from '../features/portal-customers-registration-report-screen/PortalCustomersRegistrationReportScreen';
 import { PublicLandingPage } from '../features/public-landing-page/PublicLandingPage';
 import type { ShellVariant } from '../shell/shellContext';
 
@@ -114,12 +115,7 @@ export const FEATURE_ROUTES: FeatureRoute[] = [
     shell: 'internal_operations_portal',
     requiresAuth: true,
     allowedRoles: INTERNAL_OPS_ROLES,
-    element: (
-      <ShellPlaceholder
-        heading="Back-Office Operational Reports"
-        description="Export verified registration, payment reconciliation, and feedback audits."
-      />
-    ),
+    element: <PortalCustomersRegistrationReportScreen />,
   },
   {
     path: '/back-office/dispatches',
